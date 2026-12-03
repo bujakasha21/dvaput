@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/prisma";
-import { foldDiacritics, searchListingIds } from "@/lib/search";
+import { foldDiacritics, searchListingIds, stem } from "@/lib/search";
 
 afterAll(() => prisma.$disconnect());
 
@@ -27,5 +27,23 @@ describe("pretraga bez kvačica", () => {
     expect(await titlesFor("levi")).toEqual([]);
     expect(await titlesFor("%")).toEqual([]);
     expect(await titlesFor("_")).toEqual([]);
+  });
+
+  it("nalazi i druge oblike riječi i naziv kategorije", async () => {
+    expect(stem("jakne")).toBe("jakn");
+    expect(stem("jaknama")).toBe("jakn");
+    expect(stem("kacket")).toBe("kacket");
+    expect(stem("tri")).toBe("tri");
+    for (const q of ["jakna", "jakne", "jaknu", "JAKNE"]) expect(await titlesFor(q)).toContain("Teksas jakna");
+    // "jakne" je i kategorija "Jakne i kaputi", pa nalazi i kaput
+    expect(await titlesFor("jakne")).toContain("Zimski kaput camel");
+    expect(await titlesFor("patika")).toEqual(expect.arrayContaining(["Nike Air Max crvene", "Patike za trčanje"]));
+  });
+
+  it("više riječi: svaka mora pogoditi", async () => {
+    expect(await titlesFor("nike crvene")).toEqual(["Nike Air Max crvene"]);
+    expect(await titlesFor("kaput camel")).toEqual(["Zimski kaput camel"]);
+    expect(await titlesFor("kaput nike")).toEqual([]);
+    expect(await titlesFor("   ")).toEqual([]);
   });
 });

@@ -53,3 +53,10 @@ test("intro animacija se vidi samo prvi put u sesiji", async ({ page }) => {
   await page.goto("/kategorije/sve");
   expect(await page.evaluate(() => document.documentElement.dataset.intro)).toBe("seen");
 });
+
+test("svaka glavna stranica ima tačno jedan h1", async ({ page }) => {
+  for (const url of ["/", "/kategorije/zene", "/kategorije/sve?q=jakne", "/prijava", "/registracija"]) {
+    await page.goto(url);
+    await expect(page.locator("h1"), url).toHaveCount(1);
+  }
+});

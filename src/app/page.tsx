@@ -27,6 +27,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <h1 className="sr-only">Dvaput – kupi i prodaj polovnu odjeću, obuću i torbe</h1>
       <section className="animate-fade-up mx-auto max-w-7xl px-4 pt-4 pb-6 sm:px-8 sm:pt-6">
         <HomeBanner />
       </section>

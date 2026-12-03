@@ -52,9 +52,8 @@ export default async function UserPage({ params }: PageProps<"/korisnici/[id]">)
             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{user.name}</h1>
             <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
               <TrustBadge trust={trust} />
-              {user.city && <span>{user.city}</span>}
-              <span>· član {timeAgo(user.createdAt)}</span>
-              <span>· {sold} prodano</span>
+              {/* Tačka ide uz prethodni dio (nbsp), pa novi red nikad ne počinje sa "·" */}
+              <span>{[user.city, `član ${timeAgo(user.createdAt)}`, `${sold} prodano`].filter(Boolean).join("\u00a0· ")}</span>
             </p>
             {user.bio && <p className="mt-4 max-w-lg text-sm leading-relaxed text-neutral-700">{user.bio}</p>}
           </div>

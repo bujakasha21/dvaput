@@ -84,3 +84,9 @@ test.describe("API", () => {
     }
   });
 });
+
+test("pretraga razumije množinu i naziv kategorije", async ({ page }) => {
+  await page.goto("/kategorije/sve?q=jakne");
+  await expect(page.getByText("Teksas jakna")).toBeVisible();
+  await expect(page.getByText("Zimski kaput camel")).toBeVisible();
+});
