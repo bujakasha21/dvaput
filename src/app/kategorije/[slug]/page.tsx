@@ -8,10 +8,19 @@ import { Filters } from "@/components/filters";
 import { ListingGridSkeleton } from "@/components/listing-card";
 import { ListingResults } from "@/components/listing-results";
 
-export async function generateMetadata({ params }: PageProps<"/kategorije/[slug]">): Promise<Metadata> {
-  const { slug } = await params;
+export async function generateMetadata({ params, searchParams }: PageProps<"/kategorije/[slug]">): Promise<Metadata> {
+  const [{ slug }, query] = await Promise.all([params, searchParams]);
   const c = getCollection(slug);
-  return c ? { title: c.title, description: c.description } : {};
+  if (!c) return {};
+  // Rezultati pretrage/filtera se ne indeksiraju, Google dobija samo čistu stranicu kategorije
+  const filtered = Object.values(query).some(Boolean);
+  return {
+    title: c.title,
+    description: `${c.description} Polovna odjeća na Dvaput.`,
+    alternates: { canonical: collectionHref(slug) },
+    robots: filtered ? { index: false, follow: true } : undefined,
+    openGraph: { url: collectionHref(slug), title: `${c.title} · Dvaput`, description: c.description, images: "/opengraph-image" },
+  };
 }
 
 export default async function CollectionPage({ params, searchParams }: PageProps<"/kategorije/[slug]">) {

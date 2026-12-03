@@ -2,68 +2,18 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { z } from "zod";
-import { Category, Condition, Gender, ListingStatus } from "@prisma/client";
+import type { ListingStatus } from "@prisma/client";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { MAX_IMAGES } from "@/lib/constants";
-
-const listingSchema = z.object({
-  title: z.string().trim().min(3, "Naslov je prekratak").max(80, "Najviše 80 znakova"),
-  description: z.string().trim().min(10, "Opiši artikal sa barem 10 znakova").max(2000),
-  price: z.coerce.number({ error: "Unesi cijenu" }).int("Cijena mora biti cijeli broj").min(1, "Cijena mora biti veća od 0").max(100000),
-  category: z.enum(Category, { error: "Izaberi kategoriju" }),
-  gender: z.enum(Gender),
-  condition: z.enum(Condition, { error: "Izaberi stanje" }),
-  size: z.string().trim().max(20).optional(),
-  brand: z.string().trim().max(40).optional(),
-  color: z.string().trim().max(30).optional(),
-  material: z.string().trim().max(40).optional(),
-  city: z.string().trim().max(40).optional(),
-  negotiable: z.boolean(),
-  shipping: z.boolean(),
-  images: z
-    .array(z.string().regex(/^(\/uploads\/[\w-]+\.(webp|jpe?g|png)|https:\/\/images\.unsplash\.com\/.+|https:\/\/[\w-]+\.public\.blob\.vercel-storage\.com\/listings\/[\w-]+\.(webp|jpe?g|png))$/))
-    .min(1, "Dodaj barem jednu sliku")
-    .max(MAX_IMAGES, `Najviše ${MAX_IMAGES} slika`),
-});
+import { fieldErrors, parseListingForm } from "@/lib/listing-schema";
 
 export type ListingFormState = { errors?: Record<string, string>; message?: string } | undefined;
-
-function parse(formData: FormData) {
-  const empty = (v: FormDataEntryValue | null) => (v === null || v === "" ? undefined : String(v));
-  return listingSchema.safeParse({
-    title: formData.get("title"),
-    description: formData.get("description"),
-    price: formData.get("price"),
-    category: empty(formData.get("category")),
-    gender: formData.get("gender") ?? "UNISEX",
-    condition: empty(formData.get("condition")),
-    size: empty(formData.get("size")),
-    brand: empty(formData.get("brand")),
-    color: empty(formData.get("color")),
-    material: empty(formData.get("material")),
-    city: empty(formData.get("city")),
-    negotiable: formData.get("negotiable") === "on",
-    shipping: formData.get("shipping") === "on",
-    images: formData.getAll("images").map(String),
-  });
-}
-
-function fieldErrors(error: z.ZodError) {
-  const errors: Record<string, string> = {};
-  for (const issue of error.issues) {
-    const key = String(issue.path[0]);
-    errors[key] ??= issue.message;
-  }
-  return errors;
-}
 
 export async function saveListing(listingId: string | null, _prev: ListingFormState, formData: FormData): Promise<ListingFormState> {
   const session = await getSession();
   if (!session) redirect("/prijava");
 
-  const parsed = parse(formData);
+  const parsed = parseListingForm(formData);
   if (!parsed.success) return { errors: fieldErrors(parsed.error), message: "Provjeri označena polja." };
 
   const { images, ...data } = parsed.data;
@@ -106,6 +56,11 @@ export async function deleteListing(listingId: string) {
 
 export async function setListingStatus(listingId: string, status: ListingStatus, buyerId?: string | null) {
   await ownListing(listingId);
+  // Kupac može biti samo neko s kim postoji prepiska o ovom oglasu (isto što nudi lista na stranici oglasa)
+  if (status === "SOLD" && buyerId) {
+    const wrote = await prisma.conversation.count({ where: { listingId, buyerId, messages: { some: {} } } });
+    if (!wrote) throw new Error("INVALID_BUYER");
+  }
   await prisma.listing.update({
     where: { id: listingId },
     data: {
@@ -119,9 +74,10 @@ export async function setListingStatus(listingId: string, status: ListingStatus,
   revalidatePath(`/oglasi/${listingId}`);
 }
 
-export async function toggleLike(listingId: string): Promise<{ liked: boolean } | { error: "auth" }> {
+export async function toggleLike(listingId: string): Promise<{ liked: boolean } | { error: "auth" | "not_found" }> {
   const session = await getSession();
   if (!session) return { error: "auth" };
+  if (!(await prisma.listing.count({ where: { id: listingId } }))) return { error: "not_found" };
   const key = { userId_listingId: { userId: session.user.id, listingId } };
   const existing = await prisma.like.findUnique({ where: key });
   if (existing) await prisma.like.delete({ where: key });

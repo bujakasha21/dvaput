@@ -21,7 +21,10 @@ export function LikeButton({ listingId, liked, count, variant = "floating" }: Pr
       setState((s) => ({ liked: !s.liked, count: s.count + (s.liked ? -1 : 1) }));
       const res = await toggleLike(listingId);
       if ("error" in res) {
-        toast("Prijavi se da sačuvaš artikal", { action: { label: "Prijava", onClick: () => router.push("/prijava") } });
+        // Vrati optimistički prikaz nazad
+        setState((s) => ({ liked: !s.liked, count: s.count + (s.liked ? -1 : 1) }));
+        if (res.error === "auth") toast("Prijavi se da sačuvaš artikal", { action: { label: "Prijava", onClick: () => router.push("/prijava") } });
+        else toast.error("Oglas više ne postoji.");
         return;
       }
       router.refresh();
@@ -32,6 +35,8 @@ export function LikeButton({ listingId, liked, count, variant = "floating" }: Pr
     return (
       <button
         onClick={onClick}
+        aria-pressed={state.liked}
+        aria-label={`Sačuvaj (${state.count})`}
         className={cn(
           "inline-flex h-12 items-center justify-center gap-2 rounded-none border px-5 text-sm font-medium transition-colors active:scale-[0.98]",
           state.liked ? "border-ink" : "border-line hover:border-ink",
@@ -46,7 +51,8 @@ export function LikeButton({ listingId, liked, count, variant = "floating" }: Pr
   return (
     <button
       onClick={onClick}
-      aria-label={state.liked ? "Ukloni iz sačuvanih" : "Sačuvaj"}
+      aria-label="Sačuvaj"
+      aria-pressed={state.liked}
       data-liked={state.liked}
       className="grid size-8 place-items-center rounded-none bg-white transition-transform active:scale-90"
     >

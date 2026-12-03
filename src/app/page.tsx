@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import type { Metadata } from "next";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
@@ -10,6 +11,8 @@ import { ListingCard, ListingCardSkeleton } from "@/components/listing-card";
 import { HomeBanner } from "@/components/home-banner";
 
 const ROW_SIZE = 4;
+
+export const metadata: Metadata = { alternates: { canonical: "/" }, openGraph: { url: "/", images: "/opengraph-image" } };
 
 export default async function HomePage() {
   const session = await getSession();

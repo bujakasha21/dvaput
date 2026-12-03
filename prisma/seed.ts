@@ -40,7 +40,16 @@ const listings: Seed[] = [
 const comments = ["Da li je dostupno još?", "Može li slika etikete?", "Koliko je dužina?", "Šaljete li u Zenicu?", "Može zamjena?", "Super komad! 😍"];
 const reviewTexts = ["Brz dogovor, artikal kao na slikama. Preporuka!", "Sve super, poslano isti dan.", "Ljubazna komunikacija.", "Odlično upakovano 👌", "Malo kasnio odgovor, ali sve OK."];
 
+/** Seed briše sve podatke: dozvoljen samo na lokalnoj bazi, osim uz ALLOW_SEED=1 */
+function assertSafeTarget() {
+  const host = new URL(process.env.DATABASE_URL ?? "").hostname;
+  if (["localhost", "127.0.0.1", "::1"].includes(host) || process.env.ALLOW_SEED === "1") return;
+  console.error(`❌ Seed bi obrisao sve podatke na ${host}. Ako je to namjera: ALLOW_SEED=1 npm run db:seed`);
+  process.exit(1);
+}
+
 async function main() {
+  assertSafeTarget();
   await prisma.$transaction([
     prisma.message.deleteMany(), prisma.conversation.deleteMany(), prisma.review.deleteMany(), prisma.comment.deleteMany(),
     prisma.like.deleteMany(), prisma.listingImage.deleteMany(), prisma.listing.deleteMany(),

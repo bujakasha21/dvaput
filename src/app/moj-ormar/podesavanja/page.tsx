@@ -4,7 +4,7 @@ import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { SettingsForm } from "./settings-form";
 
-export const metadata: Metadata = { title: "Postavke" };
+export const metadata: Metadata = { title: "Postavke", robots: { index: false, follow: false } };
 
 export default async function SettingsPage() {
   const session = await getSession();

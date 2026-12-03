@@ -16,7 +16,7 @@ import { ReviewList } from "@/components/review-list";
 import { EmptyState, linkButton } from "@/components/ui";
 import { DashboardTabs } from "./tabs";
 
-export const metadata: Metadata = { title: "Moj ormar" };
+export const metadata: Metadata = { title: "Moj ormar", robots: { index: false, follow: false } };
 
 const TABS = ["aktivni", "zavrseno", "sacuvano", "dojmovi"] as const;
 type Tab = (typeof TABS)[number];

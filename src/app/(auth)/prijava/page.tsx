@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { safeNext } from "@/lib/utils";
 import { redirect } from "next/navigation";
 import { getRawSession, isGoogleEnabled } from "@/lib/auth";
 import { LoginForm } from "./login-form";
@@ -7,7 +8,7 @@ export const metadata: Metadata = { title: "Prijava" };
 
 export default async function LoginPage({ searchParams }: PageProps<"/prijava">) {
   const { next, error } = await searchParams;
-  const callbackURL = typeof next === "string" && next.startsWith("/") ? next : "/moj-ormar";
+  const callbackURL = safeNext(next);
   const session = await getRawSession();
   if (session) redirect(session.session.pendingVerification ? `/potvrda?next=${encodeURIComponent(callbackURL)}` : callbackURL);
   return <LoginForm googleEnabled={isGoogleEnabled} callbackURL={callbackURL} oauthError={typeof error === "string" ? oauthErrorMessage(error) : null} />;

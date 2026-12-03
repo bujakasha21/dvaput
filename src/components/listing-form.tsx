@@ -157,6 +157,7 @@ export function ListingForm({ listing, defaultCity }: Props) {
               {...bind("price")}
               type="number"
               inputMode="numeric"
+              aria-label="Cijena u KM"
               min={1}
               step={1}
               required

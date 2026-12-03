@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ContactLine, LegalPage } from "@/components/legal-page";
 
-export const metadata: Metadata = { title: "Politika privatnosti" };
+export const metadata: Metadata = { title: "Politika privatnosti", alternates: { canonical: "/privatnost" } };
 
 export default function PrivacyPage() {
   return (

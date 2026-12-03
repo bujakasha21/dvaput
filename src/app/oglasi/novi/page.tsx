@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { ListingForm } from "@/components/listing-form";
 
-export const metadata: Metadata = { title: "Novi oglas" };
+export const metadata: Metadata = { title: "Novi oglas", robots: { index: false, follow: false } };
 
 export default async function NewListingPage() {
   const session = await getSession();

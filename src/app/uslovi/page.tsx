@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactLine, LegalPage } from "@/components/legal-page";
 
-export const metadata: Metadata = { title: "Uslovi korištenja" };
+export const metadata: Metadata = { title: "Uslovi korištenja", alternates: { canonical: "/uslovi" } };
 
 export default function TermsPage() {
   return (

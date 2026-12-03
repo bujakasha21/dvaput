@@ -1,6 +1,19 @@
 import nodemailer from "nodemailer";
 
+/** Za umetanje korisničkog teksta (ime, URL) u HTML mail */
+export function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+}
+
 type Mail = { to: string; subject: string; html: string; text: string };
+
+/**
+ * Da li mail stvarno stiže do korisnika: SMTP, ili MAIL_TRANSPORT=console za lokalni razvoj/testove
+ * (kod se ispiše u terminal). Bez toga kod za potvrdu ne bi stigao, pa se potvrda preskače.
+ */
+export function mailConfigured() {
+  return Boolean(process.env.SMTP_HOST) || process.env.MAIL_TRANSPORT === "console";
+}
 
 export async function sendMail(mail: Mail) {
   if (!process.env.SMTP_HOST) {

@@ -4,7 +4,7 @@ import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ListingForm } from "@/components/listing-form";
 
-export const metadata: Metadata = { title: "Uredi oglas" };
+export const metadata: Metadata = { title: "Uredi oglas", robots: { index: false, follow: false } };
 
 export default async function EditListingPage({ params }: PageProps<"/oglasi/[id]/uredi">) {
   const { id } = await params;

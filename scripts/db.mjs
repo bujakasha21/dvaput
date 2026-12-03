@@ -4,7 +4,10 @@ import { existsSync } from "node:fs";
 import EmbeddedPostgres from "embedded-postgres";
 
 const databaseDir = new URL("../.pgdata", import.meta.url).pathname;
-const pg = new EmbeddedPostgres({ databaseDir, user: "dvaput", password: "dvaput", port: 5433, persistent: true });
+const pg = new EmbeddedPostgres({ databaseDir, user: "dvaput", password: "dvaput", port: 5433, persistent: true,
+  // UTF8 kao na produkciji (Neon); bez ovoga initdb pravi SQL_ASCII i string funkcije lome č/ć/š/ž/đ
+  initdbFlags: ["--encoding=UTF8", "--locale=C"],
+});
 
 if (!existsSync(databaseDir)) await pg.initialise();
 await pg.start();

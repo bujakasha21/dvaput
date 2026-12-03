@@ -14,6 +14,7 @@ export async function GET(_req: Request, ctx: RouteContext<"/uploads/[file]">) {
       headers: {
         "Content-Type": TYPES[file.split(".").pop()!],
         "Cache-Control": "public, max-age=31536000, immutable",
+        "X-Content-Type-Options": "nosniff",
       },
     });
   } catch {

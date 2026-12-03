@@ -19,6 +19,7 @@ export async function addComment(listingId: string, body: string): Promise<{ err
   const text = body.trim();
   if (text.length < 2) return { error: "Komentar je prekratak." };
   if (text.length > 500) return { error: "Najviše 500 znakova." };
+  if (!(await prisma.listing.count({ where: { id: listingId } }))) return { error: "Oglas ne postoji." };
   await prisma.comment.create({ data: { listingId, authorId: user.id, body: text } });
   revalidatePath(`/oglasi/${listingId}`);
   return {};
@@ -40,7 +41,7 @@ const reviewSchema = z.object({
   body: z.string().trim().max(500).optional(),
 });
 
-/** Dojam se može ostaviti samo osobi s kojom postoji razgovor oko oglasa, jednom po oglasu. */
+/** Dojam se može ostaviti samo osobi s kojom je bilo prepiske oko oglasa (oboje su pisali), jednom po oglasu. */
 export async function addReview(targetId: string, listingId: string, input: { rating: number; body?: string }): Promise<{ error?: string }> {
   const user = await userOrLogin();
   if (user.id === targetId) return { error: "Ne možeš ocijeniti sebe." };
@@ -55,6 +56,8 @@ export async function addReview(targetId: string, listingId: string, input: { ra
         { buyerId: user.id, sellerId: targetId },
         { buyerId: targetId, sellerId: user.id },
       ],
+      // Prazan razgovor (samo otvoren chat) ne vrijedi, inače bi svako mogao ostaviti dojam bez kontakta
+      AND: [{ messages: { some: { senderId: user.id } } }, { messages: { some: { senderId: targetId } } }],
     },
     select: { id: true },
   });

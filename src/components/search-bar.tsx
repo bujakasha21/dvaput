@@ -12,6 +12,7 @@ function SearchInput() {
 
   return (
     <form
+      role="search"
       className="group relative w-full max-w-sm"
       onSubmit={(e) => {
         e.preventDefault();
@@ -27,6 +28,10 @@ function SearchInput() {
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
+        type="search"
+        name="q"
+        enterKeyHint="search"
+        aria-label="Pretraži artikle"
         placeholder="Pretraži"
         className="h-9 w-full rounded-none bg-subtle pr-4 pl-9 text-sm outline-none transition-colors placeholder:text-muted focus:bg-white focus:ring-1 focus:ring-ink"
       />

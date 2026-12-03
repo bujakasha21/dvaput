@@ -17,14 +17,17 @@ export function MobileMenu({ loggedIn }: { loggedIn: boolean }) {
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    if (open) window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
     };
   }, [open]);
 
   return (
     <>
-      <button onClick={() => setOpen(true)} className="-ml-2 grid size-9 place-items-center lg:hidden" aria-label="Otvori meni">
+      <button onClick={() => setOpen(true)} className="-ml-2 grid size-9 place-items-center lg:hidden" aria-label="Otvori meni" aria-expanded={open}>
         <Menu className="size-5 stroke-[1.5]" />
       </button>
 
@@ -38,6 +41,9 @@ export function MobileMenu({ loggedIn }: { loggedIn: boolean }) {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Meni"
                 className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-white lg:hidden"
               >
                 <div className="flex h-14 shrink-0 items-center justify-between border-b border-line px-4">

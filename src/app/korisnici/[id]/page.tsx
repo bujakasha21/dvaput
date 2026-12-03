@@ -13,8 +13,13 @@ import { EmptyState, SectionTitle } from "@/components/ui";
 
 export async function generateMetadata({ params }: PageProps<"/korisnici/[id]">): Promise<Metadata> {
   const { id } = await params;
-  const user = await prisma.user.findUnique({ where: { id }, select: { name: true } });
-  return { title: user?.name ?? "Profil" };
+  const user = await prisma.user.findUnique({ where: { id }, select: { name: true, city: true, bio: true } });
+  if (!user) return { title: "Profil", robots: { index: false } };
+  return {
+    title: user.name,
+    description: user.bio ?? `${user.name}${user.city ? ` iz ${user.city}` : ""} prodaje polovnu odjeću na Dvaput.`,
+    alternates: { canonical: `/korisnici/${id}` },
+  };
 }
 
 export default async function UserPage({ params }: PageProps<"/korisnici/[id]">) {

@@ -65,9 +65,9 @@ export function Filters({ hideCategories, hideGender }: { hideCategories?: boole
           ))}
         </select>
         <div className="flex h-8 shrink-0 items-center gap-1 rounded-none bg-subtle px-3.5 text-[13px]">
-          <input aria-label="Cijena od" type="number" min={0} placeholder="Od" defaultValue={params.get("min") ?? ""} onBlur={(e) => set("min", e.target.value || null)} className="w-10 bg-transparent outline-none placeholder:text-ink" />
+          <input aria-label="Cijena od" type="number" min={0} placeholder="Od" defaultValue={params.get("min") ?? ""} onBlur={(e) => set("min", e.target.value || null)} inputMode="numeric" enterKeyHint="done" onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} className="h-full w-10 bg-transparent outline-none placeholder:text-ink" />
           <span className="text-muted">–</span>
-          <input aria-label="Cijena do" type="number" min={0} placeholder="Do KM" defaultValue={params.get("max") ?? ""} onBlur={(e) => set("max", e.target.value || null)} className="w-14 bg-transparent outline-none placeholder:text-ink" />
+          <input aria-label="Cijena do" type="number" min={0} placeholder="Do KM" defaultValue={params.get("max") ?? ""} onBlur={(e) => set("max", e.target.value || null)} inputMode="numeric" enterKeyHint="done" onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} className="h-full w-14 bg-transparent outline-none placeholder:text-ink" />
         </div>
         {active && (
           <button onClick={() => startTransition(() => router.replace(category && !hideCategories ? `${pathname}?category=${category}` : pathname, { scroll: false }))} className="h-8 px-2 text-[13px] text-muted underline-offset-4 hover:text-ink hover:underline">

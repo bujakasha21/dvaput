@@ -3,7 +3,7 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { headers } from "next/headers";
 import { prisma } from "./prisma";
-import { sendMail } from "./mail";
+import { escapeHtml, mailConfigured, sendMail } from "./mail";
 import { sendLoginCode } from "./login-code";
 
 const googleEnabled = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
@@ -19,7 +19,7 @@ export const auth = betterAuth({
         to: user.email,
         subject: "Reset šifre – Dvaput",
         text: `Zdravo ${user.name},\n\nKlikni na link da postaviš novu šifru (važi 1h):\n${url}\n\nAko nisi tražio/la reset, ignoriši ovaj mail.`,
-        html: `<p>Zdravo ${user.name},</p><p>Klikni na dugme da postaviš novu šifru (link važi 1h):</p><p><a href="${url}" style="background:#111;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none">Postavi novu šifru</a></p><p style="color:#888">Ako nisi tražio/la reset, ignoriši ovaj mail.</p>`,
+        html: `<p>Zdravo ${escapeHtml(user.name)},</p><p>Klikni na dugme da postaviš novu šifru (link važi 1h):</p><p><a href="${escapeHtml(url)}" style="background:#111;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none">Postavi novu šifru</a></p><p style="color:#888">Ako nisi tražio/la reset, ignoriši ovaj mail.</p>`,
       });
     },
   },
@@ -58,6 +58,11 @@ export const auth = betterAuth({
         // Sesija ne vrijedi dok korisnik ne unese kod iz maila (/potvrda):
         // Google prijava uvijek, prijava šifrom dok email nije potvrđen
         before: async (session, ctx) => {
+          // Bez SMTP-a kod nikad ne bi stigao i korisnik bi ostao zaključan na /potvrda
+          if (!mailConfigured()) {
+            if (process.env.NODE_ENV === "production") console.warn("[auth] SMTP nije podešen: prijava bez koda iz maila");
+            return;
+          }
           const path = ctx?.path ?? "";
           const oauth = path.startsWith("/callback") || path === "/sign-in/social";
           const user = oauth ? null : await prisma.user.findUnique({ where: { id: session.userId }, select: { emailVerified: true } });

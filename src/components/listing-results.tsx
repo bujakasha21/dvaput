@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { Category, Condition, Gender } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { likedIdsFor, listingCardSelect } from "@/lib/queries";
+import { searchListingIds } from "@/lib/search";
 import { ListingCard, ListingGrid } from "./listing-card";
 import { EmptyState } from "./ui";
 
@@ -12,27 +13,34 @@ function str(v: string | string[] | undefined) {
   return typeof v === "string" && v ? v : undefined;
 }
 
+/** Samo stvarne vrijednosti enuma ("constructor" i sl. iz prototipa bi srušili Prisma upit) */
+function oneOf<T extends string>(e: Record<string, T>, v: string | undefined) {
+  return v && Object.hasOwn(e, v) ? (v as T) : undefined;
+}
+
 /** Lista artikala po URL filterima (?q, category, gender, condition, min, max, sort) unutar zadane kategorije */
 export async function ListingResults({ params, base, userId }: { params: SearchParams; base: Prisma.ListingWhereInput; userId?: string }) {
-  const q = str(params.q);
-  const category = str(params.category);
-  const gender = str(params.gender);
-  const condition = str(params.condition);
+  const q = str(params.q)?.trim().slice(0, 100);
+  const category = oneOf(Category, str(params.category));
+  const gender = oneOf(Gender, str(params.gender));
+  const condition = oneOf(Condition, str(params.condition));
+  const matchingIds = q ? await searchListingIds(q) : [];
   const min = Number(str(params.min)) || undefined;
   const max = Number(str(params.max)) || undefined;
   const sort = str(params.sort);
 
   const where: Prisma.ListingWhereInput = {
     status: { in: ["ACTIVE", "RESERVED"] },
-    ...(category && category in Category && { category: category as Category }),
-    ...(gender && gender in Gender && { gender: gender as Gender }),
-    ...(condition && condition in Condition && { condition: condition as Condition }),
+    ...(category && { category }),
+    ...(gender && { gender }),
+    ...(condition && { condition }),
     ...((min || max) && { price: { gte: min, lte: max } }),
     ...(q && {
       OR: [
+        { id: { in: matchingIds } },
+        // Rezerva za lokalnu bazu sa SQL_ASCII enkodingom, gdje folding ne radi
         { title: { contains: q, mode: "insensitive" } },
         { brand: { contains: q, mode: "insensitive" } },
-        { description: { contains: q, mode: "insensitive" } },
         { size: { equals: q, mode: "insensitive" } },
       ],
     }),

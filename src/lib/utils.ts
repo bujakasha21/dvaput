@@ -27,3 +27,8 @@ export function initials(name: string) {
 export function wait(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
+
+/** Samo putanja na ovom sajtu ("/x"), ne "//evil.com" ni "/\evil.com" (open redirect) */
+export function safeNext(next: unknown, fallback = "/moj-ormar") {
+  return typeof next === "string" && /^\/(?![/\\])/.test(next) ? next : fallback;
+}
