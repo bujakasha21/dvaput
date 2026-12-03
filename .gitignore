@@ -51,3 +51,4 @@ next-env.d.ts
 
 # lokalno
 /.claude
+/.next-build/

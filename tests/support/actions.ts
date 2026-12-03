@@ -11,7 +11,6 @@ export class RedirectError extends Error {
 
 vi.mock("@/lib/auth", () => ({
   getSession: async () => session.current,
-  getRawSession: async () => session.current,
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({

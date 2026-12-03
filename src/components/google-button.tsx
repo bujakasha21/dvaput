@@ -17,8 +17,7 @@ export function GoogleButton({ enabled, callbackURL = "/moj-ormar" }: { enabled:
         title={enabled ? undefined : "Google prijava nije podešena (GOOGLE_CLIENT_ID u .env)"}
         onClick={async () => {
           setLoading(true);
-          // Nakon Googlea korisnik mora unijeti kod iz maila (/potvrda) prije ulaska
-          await signIn.social({ provider: "google", callbackURL: `/potvrda?next=${encodeURIComponent(callbackURL)}` });
+          await signIn.social({ provider: "google", callbackURL });
         }}
       >
         {!loading && (

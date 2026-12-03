@@ -22,5 +22,5 @@ if (!rowCount || enc.rows[0].e !== "UTF8") await admin.query(`create database "$
 await admin.end();
 
 const env = { ...process.env, DATABASE_URL: url };
-execSync("npx prisma db push --skip-generate", { env, stdio: "inherit" });
+execSync("npx prisma db push --skip-generate --accept-data-loss", { env, stdio: "inherit" });
 execSync("npx tsx prisma/seed.ts", { env, stdio: "inherit" });

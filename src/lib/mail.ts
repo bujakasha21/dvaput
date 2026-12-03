@@ -7,14 +7,6 @@ export function escapeHtml(value: string) {
 
 type Mail = { to: string; subject: string; html: string; text: string };
 
-/**
- * Da li mail stvarno stiže do korisnika: SMTP, ili MAIL_TRANSPORT=console za lokalni razvoj/testove
- * (kod se ispiše u terminal). Bez toga kod za potvrdu ne bi stigao, pa se potvrda preskače.
- */
-export function mailConfigured() {
-  return Boolean(process.env.SMTP_HOST) || process.env.MAIL_TRANSPORT === "console";
-}
-
 export async function sendMail(mail: Mail) {
   if (!process.env.SMTP_HOST) {
     // Dev fallback: bez SMTP-a mail ide u terminal

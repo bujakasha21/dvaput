@@ -1,4 +1,4 @@
-import { forwardRef, type ComponentProps, type ReactNode } from "react";
+import { cloneElement, forwardRef, isValidElement, useId, type ComponentProps, type ReactElement, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -51,13 +51,29 @@ export function Select({ className, children, ...props }: ComponentProps<"select
   );
 }
 
+/**
+ * Polje forme: label je samo naslov (to je ime polja za čitače ekrana), a hint/greška su vezani
+ * preko aria-describedby. Prvo dijete (input) dobija id i aria-describedby automatski.
+ */
 export function Field({ label, hint, error, children, className }: { label: string; hint?: string; error?: string; children: ReactNode; className?: string }) {
+  const id = useId();
+  const msgId = `${id}-msg`;
+  const message = error ?? hint;
+  const control = isValidElement(children)
+    ? cloneElement(children as ReactElement<Record<string, unknown>>, { id: (children.props as { id?: string }).id ?? id, "aria-describedby": message ? msgId : undefined })
+    : children;
   return (
-    <label className={cn("block space-y-1.5", className)}>
-      <span className="text-[13px] font-medium">{label}</span>
-      {children}
-      {error ? <span className="block text-xs text-red-600">{error}</span> : hint ? <span className="block text-xs text-muted">{hint}</span> : null}
-    </label>
+    <div className={cn("block space-y-1.5", className)}>
+      <label htmlFor={id} className="block text-[13px] font-medium">
+        {label}
+      </label>
+      {control}
+      {message && (
+        <span id={msgId} className={cn("block text-xs", error ? "text-red-600" : "text-muted")}>
+          {message}
+        </span>
+      )}
+    </div>
   );
 }
 

@@ -39,6 +39,8 @@ const nextConfig: NextConfig = {
       ["/listings/:id/edit", "/oglasi/:id/uredi"],
       ["/listings/:id", "/oglasi/:id"],
       ["/users/:id", "/korisnici/:id"],
+      // Potvrda kodom iz maila je ukinuta; stari linkovi iz mailova vode u ormar
+      ["/potvrda", "/moj-ormar"],
     ].map(([source, destination]) => ({ source, destination, permanent: true }));
   },
   turbopack: {

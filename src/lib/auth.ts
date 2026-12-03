@@ -3,8 +3,9 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { headers } from "next/headers";
 import { prisma } from "./prisma";
-import { escapeHtml, mailConfigured, sendMail } from "./mail";
-import { sendLoginCode } from "./login-code";
+import { APIError, createAuthMiddleware } from "better-auth/api";
+import { escapeHtml, sendMail } from "./mail";
+import { fieldErrorsOf, nameSchema, registerSchema } from "./auth-schema";
 
 const googleEnabled = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 
@@ -31,11 +32,6 @@ export const auth = betterAuth({
         },
       }
     : {},
-  session: {
-    additionalFields: {
-      pendingVerification: { type: "boolean", required: false, defaultValue: false, input: false },
-    },
-  },
   account: {
     accountLinking: {
       // Google se smije vezati i za nepotvrđen nalog sa šifrom; šifru tada brišemo (hook ispod)
@@ -53,26 +49,6 @@ export const auth = betterAuth({
         },
       },
     },
-    session: {
-      create: {
-        // Sesija ne vrijedi dok korisnik ne unese kod iz maila (/potvrda):
-        // Google prijava uvijek, prijava šifrom dok email nije potvrđen
-        before: async (session, ctx) => {
-          // Bez SMTP-a kod nikad ne bi stigao i korisnik bi ostao zaključan na /potvrda
-          if (!mailConfigured()) {
-            if (process.env.NODE_ENV === "production") console.warn("[auth] SMTP nije podešen: prijava bez koda iz maila");
-            return;
-          }
-          const path = ctx?.path ?? "";
-          const oauth = path.startsWith("/callback") || path === "/sign-in/social";
-          const user = oauth ? null : await prisma.user.findUnique({ where: { id: session.userId }, select: { emailVerified: true } });
-          if (oauth || (user && !user.emailVerified)) return { data: { ...session, pendingVerification: true } };
-        },
-        after: async (session) => {
-          if (session.pendingVerification) await sendLoginCode(session.id, session.userId);
-        },
-      },
-    },
   },
   user: {
     additionalFields: {
@@ -82,18 +58,31 @@ export const auth = betterAuth({
   },
   // Greške OAuth callbacka (npr. account_not_linked) idu na prijavu s porukom umjesto na /api/auth/error
   onAPIError: { errorURL: "/prijava" },
+  hooks: {
+    // Registracija prolazi samo s ispravnim poljima (ista pravila kao forma, auth-schema.ts)
+    before: createAuthMiddleware(async (ctx) => {
+      // Promjena imena preko better-auth API-ja mora poštovati ista pravila
+      if (ctx.path === "/update-user" && ctx.body?.name !== undefined) {
+        const name = nameSchema.safeParse(ctx.body.name);
+        if (!name.success) throw new APIError("BAD_REQUEST", { message: name.error.issues[0].message });
+        return;
+      }
+      if (ctx.path !== "/sign-up/email") return;
+      const body = ctx.body ?? {};
+      const parsed = registerSchema.safeParse({ ...body, confirm: body.password });
+      if (!parsed.success) {
+        const errors = fieldErrorsOf(parsed.error);
+        throw new APIError("BAD_REQUEST", { message: Object.values(errors)[0], code: "INVALID_FIELDS", errors });
+      }
+      return { context: { ...ctx, body: { ...body, name: parsed.data.name.replace(/\s+/g, " "), email: parsed.data.email.toLowerCase() } } };
+    }),
+  },
   plugins: [nextCookies()],
 });
 
 export const isGoogleEnabled = googleEnabled;
 
-/** Sesija koja čeka kod iz maila (/potvrda) se ovdje ne računa kao prijava */
 export async function getSession() {
-  const session = await getRawSession();
-  return session?.session.pendingVerification ? null : session;
-}
-
-export async function getRawSession() {
   return auth.api.getSession({ headers: await headers() });
 }
 

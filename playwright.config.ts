@@ -34,7 +34,6 @@ export default defineConfig({
       BETTER_AUTH_URL: baseURL,
       NEXT_PUBLIC_APP_URL: baseURL,
       SMTP_HOST: "",
-      MAIL_TRANSPORT: "console",
       BLOB_READ_WRITE_TOKEN: "",
     },
   },
