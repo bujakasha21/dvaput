@@ -7,9 +7,10 @@
 
 function Rings({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" fill="none" strokeWidth="3.5" className={className} aria-hidden>
-      <circle className="ring ring-left" cx="10" cy="16" r="8.25" pathLength="100" />
-      <circle className="ring ring-right" cx="22" cy="16" r="8.25" pathLength="100" />
+    // overflow visible: prstenovi se tokom animacije pomjeraju van viewBoxa i ne smiju se odsjeći
+    <svg viewBox="0 0 32 32" fill="none" strokeWidth="3.5" overflow="visible" className={className} style={{ overflow: "visible" }} aria-hidden>
+      <circle className="ring ring-left" cx="10" cy="16" r="8.25" />
+      <circle className="ring ring-right" cx="22" cy="16" r="8.25" />
     </svg>
   );
 }

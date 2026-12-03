@@ -6,7 +6,7 @@ import { Heart, Package, Shirt, Star } from "lucide-react";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getTrust, listingCardSelect } from "@/lib/queries";
-import { formatPrice, timeAgo } from "@/lib/utils";
+import { formatPrice, timeAgo, plural } from "@/lib/utils";
 import { Avatar } from "@/components/avatar";
 import { ListingCard, ListingGrid, ListingGridSkeleton } from "@/components/listing-card";
 import { OwnerActions } from "@/components/owner-actions";
@@ -56,7 +56,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/moj-or
               <TrustBadge trust={trust} />
               {trust.count > 0 && (
                 <>
-                  <Stars value={trust.average} size={11} /> {trust.count} dojmova
+                  <Stars value={trust.average} size={11} /> {trust.count} {plural(trust.count, ["dojam", "dojma", "dojmova"])}
                 </>
               )}
             </div>
@@ -128,7 +128,7 @@ async function MyListings({ userId }: { userId: string }) {
               <p className="mt-0.5 text-sm">{formatPrice(l.price)}</p>
               <p className="mt-1 text-xs text-muted">
                 {l.status === "RESERVED" && <span className="text-ink">Rezervisano · </span>}
-                {l.views} pregleda · {l._count.likes} sačuvano · {l._count.conversations} poruka · {timeAgo(l.createdAt)}
+                {l.views} {plural(l.views, ["pregled", "pregleda", "pregleda"])} · {l._count.likes} sačuvano · {l._count.conversations} {plural(l._count.conversations, ["poruka", "poruke", "poruka"])} · {timeAgo(l.createdAt)}
               </p>
             </div>
           </Link>

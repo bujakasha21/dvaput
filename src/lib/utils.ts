@@ -32,3 +32,11 @@ export function wait(ms: number) {
 export function safeNext(next: unknown, fallback = "/moj-ormar") {
   return typeof next === "string" && /^\/(?![/\\])/.test(next) ? next : fallback;
 }
+
+/** Bosanski množinski oblik: plural(1, ["artikal","artikla","artikala"]) → "artikal" (21 artikal, 3 artikla, 5/12 artikala) */
+export function plural(n: number, [one, few, many]: [string, string, string]) {
+  const d = n % 10, dd = n % 100;
+  if (d === 1 && dd !== 11) return one;
+  if (d >= 2 && d <= 4 && (dd < 12 || dd > 14)) return few;
+  return many;
+}

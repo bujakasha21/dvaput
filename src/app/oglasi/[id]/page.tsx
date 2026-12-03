@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { getTrust, likedIdsFor, listingCardSelect } from "@/lib/queries";
 import { CATEGORY_LABELS, CONDITION_HINTS, CONDITION_LABELS, GENDER_LABELS } from "@/lib/constants";
-import { formatPrice, timeAgo } from "@/lib/utils";
+import { formatPrice, timeAgo, plural } from "@/lib/utils";
 import { categoryHref } from "@/lib/collections";
 import { SITE_URL, absoluteUrl } from "@/lib/site";
 import { startConversation } from "@/app/actions/social";
@@ -136,7 +136,7 @@ export default async function ListingPage({ params }: PageProps<"/oglasi/[id]">)
 
           <p className="mt-8 text-sm leading-relaxed whitespace-pre-line text-neutral-700">{listing.description}</p>
           <p className="mt-4 text-xs text-muted">
-            Objavljeno {timeAgo(listing.createdAt)} · {listing.views} pregleda
+            Objavljeno {timeAgo(listing.createdAt)} · {listing.views} {plural(listing.views, ["pregled", "pregleda", "pregleda"])}
           </p>
 
           <Link href={`/korisnici/${listing.seller.id}`} className="group mt-8 flex items-center gap-3 border-t border-line pt-6">

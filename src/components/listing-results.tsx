@@ -6,6 +6,7 @@ import { likedIdsFor, listingCardSelect } from "@/lib/queries";
 import { searchListingIds } from "@/lib/search";
 import { ListingCard, ListingGrid } from "./listing-card";
 import { EmptyState } from "./ui";
+import { plural } from "@/lib/utils";
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -59,7 +60,7 @@ export async function ListingResults({ params, base, userId }: { params: SearchP
 
   return (
     <>
-      <p className="-mt-2 mb-6 text-[13px] text-muted">{listings.length} artikala</p>
+      <p className="-mt-2 mb-6 text-[13px] text-muted">{listings.length} {plural(listings.length, ["artikal", "artikla", "artikala"])}</p>
       <ListingGrid>
         {listings.map((listing, i) => (
           <ListingCard key={listing.id} listing={listing} liked={liked.has(listing.id)} index={i} showLike={listing.seller.id !== userId} />

@@ -4,7 +4,7 @@ import { Shirt, Star } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { getTrust, likedIdsFor, listingCardSelect } from "@/lib/queries";
-import { timeAgo } from "@/lib/utils";
+import { timeAgo, plural } from "@/lib/utils";
 import { Avatar } from "@/components/avatar";
 import { ListingCard, ListingGrid } from "@/components/listing-card";
 import { Stars, TrustBadge, TrustMeter } from "@/components/rating";
@@ -64,7 +64,7 @@ export default async function UserPage({ params }: PageProps<"/korisnici/[id]">)
             <span className="text-4xl font-semibold tracking-tight tabular-nums">{trust.count ? trust.average.toFixed(1) : "—"}</span>
             <div className="pb-1">
               <Stars value={trust.average} size={12} />
-              <p className="text-xs text-muted">{trust.count} dojmova</p>
+              <p className="text-xs text-muted">{trust.count} {plural(trust.count, ["dojam", "dojma", "dojmova"])}</p>
             </div>
           </div>
           <TrustMeter trust={trust} />
